@@ -1,6 +1,7 @@
 <?php
 
 use Eugenefvdm\Billing\Components\Billing;
+use Eugenefvdm\Billing\ReturnUrl;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
@@ -13,21 +14,20 @@ Route::get('/payfast/return', function() {
     ]);
     
     // Try return_to query parameter first (we append this to return_url)
-    $returnUrl = request()->query('return_to');
-    
+    $returnUrl = ReturnUrl::target(request()->query('return_to'));
+
     // Fallback: try custom_str4 (in case Payfast returns it)
-    if (!$returnUrl) {
-        $returnUrl = request()->query('custom_str4');
-        Log::info("Trying custom_str4 fallback", ['custom_str4' => $returnUrl]);
+    if (! $returnUrl) {
+        $returnUrl = ReturnUrl::target(request()->query('custom_str4'));
+        Log::info('Trying custom_str4 fallback', ['accepted' => $returnUrl !== null]);
     }
-    
+
     if ($returnUrl) {
-        $decodedUrl = urldecode($returnUrl);
-        Log::info("Redirecting to return URL after successful payment", [
-            'return_url' => $decodedUrl,
-            'original_encoded' => $returnUrl,
+        Log::info('Redirecting to return URL after successful payment', [
+            'return_url' => $returnUrl,
         ]);
-        return redirect($decodedUrl)->with('success', 'Payment completed successfully.');
+
+        return redirect($returnUrl)->with('success', 'Payment completed successfully.');
     }
     
     Log::warning("No return URL found, redirecting to home", [
@@ -39,27 +39,6 @@ Route::get('/payfast/return', function() {
 Route::post('/payfast/notify', 'Eugenefvdm\Billing\Http\Controllers\WebhookController');
 
 Route::post('/payfast/webhook', 'Eugenefvdm\Billing\Http\Controllers\WebhookController');
-
-// Debug route to test if webhook endpoint is accessible
-Route::get('/payfast/notify/test', function() {
-    Log::info("=== PAYFAST WEBHOOK TEST ENDPOINT HIT ===", [
-        'full_url' => request()->fullUrl(),
-        'method' => request()->method(),
-        'ip' => request()->ip(),
-        'headers' => request()->headers->all(),
-    ]);
-    
-    return response()->json([
-        'status' => 'ok',
-        'message' => 'Webhook endpoint is accessible',
-        'url' => request()->fullUrl(),
-        'test_mode_itn_url' => config('billing.payfast.test_mode_itn_url'),
-        'test_mode' => config('billing.payfast.test_mode'),
-        'expected_full_url' => (config('billing.payfast.test_mode') && config('billing.payfast.test_mode_itn_url'))
-            ? config('billing.payfast.test_mode_itn_url') . '/payfast/notify'
-            : config('app.url') . '/payfast/notify',
-    ]);
-});
 
 Route::middleware(['auth','web'])
     ->get('/user/billing', Billing::class)
@@ -254,7 +233,7 @@ Route::get('/invoices/{uuid}/cancel', function ($uuid) {
         
         // Try to get return URL from query parameter (if Payfast passes it)
         // Otherwise fall back to billing page
-        $returnUrl = request()->query('custom_str4');
+        $returnUrl = ReturnUrl::target(request()->query('custom_str4'));
         
         Log::info("Setting payment_cancelled flash message", [
             'return_url' => $returnUrl,

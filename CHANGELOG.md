@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Reject forged Payfast notifications and lock down return URLs, reported by kta1kri
+
 All notable changes to `billing` will be documented in this file.
 
 ## [v0.5] 2025-11-05

@@ -74,6 +74,14 @@ If you're using Flux, add this to `/resources/views/partials/head.blade.php` som
 
 This directive outputs the PayFast onsite payment script (test or production based on config) and includes the `payfast-event-listener` stack for payment events.
 
+## Security
+
+Payfast only updates an invoice or subscription after the notification passes four checks: the passphrase signature (posted field order, not the alphabetical API signature), the merchant id, the connecting IP against Payfast's hosts, and a `VALID` response from Payfast's validate endpoint. An invoice is marked paid only when `amount_gross` matches the invoice total. Return and cancel URLs have to stay on this application's host.
+
+If the app sits behind a reverse proxy, configure Laravel's trusted proxies so the connecting IP is Payfast's, not the proxy's.
+
+[kta1kri](https://github.com/kta1kri) reported that a notification without those checks could mark an invoice paid, and that the return URL was an open redirect.
+
 To include the pricing component on a page, do this:
 
 In your header:
