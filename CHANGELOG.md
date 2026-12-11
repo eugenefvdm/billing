@@ -1,6 +1,15 @@
 # Changelog
 
+## 2026-12-11
+
+- Upgrade to PHP 8.4, Laravel 13, Livewire 4 and Pest 5 with TIA baseline workflow
+
 All notable changes to `billing` will be documented in this file.
+
+## Unreleased
+
+- Require PHP 8.4, Laravel 13, and Livewire 4
+- Run the test suite on Pest 5 and Orchestra Testbench 11
 
 ## [v0.4] 2025-11-05
 

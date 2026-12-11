@@ -7,9 +7,9 @@ A billing package for Laravel to use for EFT and credit card payment using [Payf
 
 Requirements:
 
-- PHP 8.3
-- Laravel 11.x or higher
-- Livewire
+- PHP 8.4
+- Laravel 13.x
+- Livewire 4
 - Optional: If you're using Payfast, a [Payfast account](https://www.payfast.co.za/registration)
 - Optional: For testing Payfast, a free [Payfast sandbox account](https://sandbox.payfast.co.za/)
 

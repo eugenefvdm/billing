@@ -36,10 +36,11 @@
         }
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "barryvdh/laravel-dompdf": "^3.1",
         "symfony/dotenv": "*",
-        "livewire/livewire": "*",
+        "illuminate/support": "^13.0",
+        "livewire/livewire": "^4.0",
         "moneyphp/money": "*",
         "spatie/ray": "*",
         "nunomaduro/collision": "*",
@@ -47,10 +48,10 @@
         "guzzlehttp/psr7": "*"
     },
     "require-dev": {
-        "orchestra/testbench": "9",
+        "orchestra/testbench": "^11.3",
         "spatie/laravel-ray": "*",
-        "pestphp/pest": "^2.36",
-        "pestphp/pest-plugin-drift": "^2.5"
+        "pestphp/pest": "^5.4",
+        "pestphp/pest-plugin-drift": "^5.0"
     },
     "extra": {
         "laravel": {
