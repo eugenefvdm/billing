@@ -100,14 +100,6 @@ Here is an example Ngrok command to run when working on localhost:
 ngrok http https://myapp.test --host-header=rewrite --domain=ngrok-supplied-url.ngrok-free.app
 ```
 
-## Security
-
-Payfast only updates an invoice or subscription after the notification passes four checks: the passphrase signature (posted field order, not the alphabetical API signature), the merchant id, the connecting IP against Payfast's hosts, and a `VALID` response from Payfast's validate endpoint. An invoice is marked paid only when `amount_gross` matches the invoice total. Return and cancel URLs have to stay on this application's host.
-
-If the app sits behind a reverse proxy, configure Laravel's trusted proxies so the connecting IP is Payfast's, not the proxy's.
-
-[kta1kri](https://github.com/kta1kri) reported that a notification without those checks could mark an invoice paid, and that the return URL was an open redirect.
-
 ## Pricing component
 
 To include the pricing component on a page, do this:
@@ -413,6 +405,7 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed re
 
 - [Eugene van der Merwe](https://github.com/eugenevdm) - Package author and maintainer
 - [Taylor Otwell](https://github.com/taylorotwell) - Portions of this package were derived from [Laravel Cashier](https://github.com/laravel/cashier-paddle), particularly the Billable trait, subscription management, and customer handling patterns
+- [kta1kri](https://github.com/kta1kri) - Security
 
 ## License
 

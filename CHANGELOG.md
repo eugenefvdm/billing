@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Credit kta1kri for a security report
 - Reject forged Payfast notifications and lock down return URLs, reported by kta1kri
 - Upgrade to PHP 8.4, Laravel 13, Livewire 4 and Pest 5 with TIA baseline workflow
 
