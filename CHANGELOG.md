@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Reject forged Payfast notifications, reported by kta1kri
+
 All notable changes to `billing` will be documented in this file.
 
 ## [v4.1] 2025-10-31

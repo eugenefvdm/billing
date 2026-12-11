@@ -11,9 +11,11 @@ use Eugenefvdm\Billing\Events\SubscriptionPaymentSucceeded;
 use Eugenefvdm\Billing\Events\WebhookHandled;
 use Eugenefvdm\Billing\Events\WebhookReceived;
 use Eugenefvdm\Billing\Exceptions\InvalidMorphModelInPayload;
+use Eugenefvdm\Billing\Exceptions\InvalidWebhookCallback;
 use Eugenefvdm\Billing\Exceptions\MissingSubscription;
 use Eugenefvdm\Billing\Facades\Payfast;
 use Eugenefvdm\Billing\Invoice;
+use Eugenefvdm\Billing\PayfastItn;
 use Eugenefvdm\Billing\Payment;
 use Eugenefvdm\Billing\Receipt;
 use Eugenefvdm\Billing\Subscription;
@@ -32,24 +34,24 @@ class WebhookController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $message = 'Incoming Webhook from Payfast';
-        Log::info($message);
-        ray($message)->blue();
+        Log::info('Incoming ITN received from Payfast');
 
         $payload = $request->all();
-
-        Log::debug($payload);
-        ray($payload)->green();
 
         if (isset($payload['ping'])) {
             return new Response();
         }
 
-        WebhookReceived::dispatch($payload);
-
-        config('billing.payfast.debug') ?? Log::debug("Checking what kind of webhook received...");
-
         try {
+            $itn = app(PayfastItn::class);
+            $payload = $itn->signedPayload($payload);
+            $itn->assertAuthentic($payload, (string) $request->ip());
+
+            Log::debug($payload);
+
+            WebhookReceived::dispatch($payload);
+
+            config('billing.payfast.debug') ?? Log::debug("Checking what kind of webhook received...");
             // Non subscription payment handling
             if (! isset($payload['token'])) {
                 ray("Non subscription payment received");
@@ -98,6 +100,12 @@ class WebhookController extends Controller
 
                 return new Response('Webhook applySubscriptionPayment handled');
             }
+        } catch (InvalidWebhookCallback $e) {
+            Log::warning('Rejected Payfast ITN: '.$e->getMessage(), [
+                'ip' => $request->ip(),
+            ]);
+
+            return response('Invalid Payfast notification', 400);
         } catch (Exception $e) {
             $message = $e->getMessage();
 
@@ -125,6 +133,16 @@ class WebhookController extends Controller
 
         ray($message)->orange();
 
+        $invoice = $this->invoiceFromPayload($payload);
+
+        if (
+            $invoice
+            && ($payload['payment_status'] ?? null) === 'COMPLETE'
+            && ! app(PayfastItn::class)->amountMatches((int) $invoice->total, $payload['amount_gross'] ?? null)
+        ) {
+            throw new InvalidWebhookCallback('Amount does not match the invoice');
+        }
+
         $receipt = Receipt::create([
             'merchant_payment_id' => $payload['m_payment_id'],
             'payfast_payment_id' => $payload['pf_payment_id'],
@@ -139,24 +157,16 @@ class WebhookController extends Controller
             'received_at' => now(),
         ]);
 
-        // Check if this is an invoice payment
-        if (isset($payload['custom_str3']) && str_starts_with($payload['custom_str3'], 'invoice:')) {
-            $invoiceUuid = str_replace('invoice:', '', $payload['custom_str3']);
-            
-            $invoice = Invoice::where('uuid', $invoiceUuid)->first();
-            
-            if ($invoice && !$invoice->isPaid() && $payload['payment_status'] === 'COMPLETE') {
-                Log::info("Marking invoice #{$invoice->id} as paid via Payfast payment");
-                
-                // Mark invoice as paid
-                $invoice->markAsPaid();
-                
-                Log::info("Invoice #{$invoice->id} has been marked as paid");
-            } elseif ($invoice && $invoice->isPaid()) {
-                Log::warning("Invoice #{$invoice->id} payment received but invoice is already marked as paid");
-            } elseif (!$invoice) {
-                Log::warning("Invoice payment received but invoice UUID {$invoiceUuid} not found");
-            }
+        if ($invoice && ! $invoice->isPaid() && ($payload['payment_status'] ?? null) === 'COMPLETE') {
+            Log::info("Marking invoice #{$invoice->id} as paid via Payfast payment");
+
+            $invoice->markAsPaid();
+
+            Log::info("Invoice #{$invoice->id} has been marked as paid");
+        } elseif ($invoice && $invoice->isPaid()) {
+            Log::warning("Invoice #{$invoice->id} payment received but invoice is already marked as paid");
+        } elseif ($this->payloadNamesInvoice($payload)) {
+            Log::warning('Invoice payment received but the invoice was not found');
         }
 
         PaymentSucceeded::dispatch($receipt, $payload);
@@ -166,6 +176,24 @@ class WebhookController extends Controller
         Log::notice($message);
 
         ray($message)->green();
+    }
+
+    private function invoiceFromPayload(array $payload): ?Invoice
+    {
+        if (! $this->payloadNamesInvoice($payload)) {
+            return null;
+        }
+
+        $invoiceUuid = substr((string) $payload['custom_str3'], strlen('invoice:'));
+
+        return Invoice::where('uuid', $invoiceUuid)->first();
+    }
+
+    private function payloadNamesInvoice(array $payload): bool
+    {
+        return isset($payload['custom_str3'])
+            && is_string($payload['custom_str3'])
+            && str_starts_with($payload['custom_str3'], 'invoice:');
     }
 
     protected function createSubscription(array $payload)

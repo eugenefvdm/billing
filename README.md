@@ -13,6 +13,14 @@ Requirements:
 - A [Payfast account](https://www.payfast.co.za/registration)
 - For testing, a free [Payfast sandbox account](https://sandbox.payfast.co.za/)
 
+## Security
+
+Payfast only updates an invoice or subscription after the notification passes four checks: the passphrase signature (posted field order, not the alphabetical API signature), the merchant id, the connecting IP against Payfast's hosts, and a `VALID` response from Payfast's validate endpoint. An invoice is marked paid only when `amount_gross` matches the invoice total.
+
+If the app sits behind a reverse proxy, configure Laravel's trusted proxies so the connecting IP is Payfast's, not the proxy's.
+
+[kta1kri](https://github.com/kta1kri) reported that a notification without those checks could mark an invoice paid.
+
 ## Installation
 
 Install the package via composer:

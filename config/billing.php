@@ -69,6 +69,8 @@ return [
         'callback_url' => env('PAYFAST_CALLBACK_URL', config('app.url')),
         'webhook_url' => env('PAYFAST_WEBHOOK_URL', config('app.url')),
         'debug' => env('PAYFAST_DEBUG', false),
+        // Extra remote IPs allowed to post ITNs. Leave empty in production.
+        'itn_trusted_ips' => [],
         'return_url' => env('PAYFAST_RETURN_URL', '/payfast/return'),
         'cancel_url' => env('PAYFAST_CANCEL_URL', '/payfast/cancel'),
         'notify_url' => env('PAYFAST_NOTIFY_URL', '/payfast/notify'),        
