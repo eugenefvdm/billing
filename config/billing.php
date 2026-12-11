@@ -66,6 +66,9 @@ return [
         'passphrase_test' => env('PAYFAST_PASSPHRASE_TEST'),
         'test_mode_itn_url' => env('PAYFAST_TEST_MODE_ITN_URL'),
         'debug' => env('PAYFAST_DEBUG', false),
+        // Extra remote IPs allowed to post ITNs. Leave empty in production.
+        // Payfast's own hosts are always resolved and accepted.
+        'itn_trusted_ips' => [],
     ],
 
     'eft' => [
