@@ -405,7 +405,7 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed re
 
 - [Eugene van der Merwe](https://github.com/eugenevdm) - Package author and maintainer
 - [Taylor Otwell](https://github.com/taylorotwell) - Portions of this package were derived from [Laravel Cashier](https://github.com/laravel/cashier-paddle), particularly the Billable trait, subscription management, and customer handling patterns
-- [kta1kri](https://github.com/kta1kri) - Security
+- [kta1kri](https://github.com/kta1kri) - Security discloure
 
 ## License
 
